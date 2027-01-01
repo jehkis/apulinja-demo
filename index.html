@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Apulinja-demo</title>
+<meta name="description" content="Kuvitteellinen hätäsovellus: soittaja näkee oman ambulanssinsa etenemisen. Simulaatio, ei yhteyttä hätäkeskukseen.">
+<link rel="icon" href="ikoni.svg"><link rel="stylesheet" href="vendor/maplibre-gl.css"><link rel="stylesheet" href="tyyli.css">
+</head>
+<body data-nakyma="soittaja">
+
+<!-- KUVAKKEET: piirretään kerran tässä ja käytetään muualla <use>-komennolla -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="i-auto" viewBox="0 0 24 24"><path d="M2 7a2 2 0 0 1 2-2h9v11H2zM14 8h3.6a2 2 0 0 1 1.7 1l2.4 3.6a2 2 0 0 1 .3 1V16h-8z" fill="currentColor"/><path d="M7.5 7.6v5.8M4.6 10.5h5.8" stroke="var(--merkkipohja,#fff)" stroke-width="2"/><circle cx="6.5" cy="17" r="2.6" fill="currentColor" stroke="var(--merkkipohja,#fff)" stroke-width="1.4"/><circle cx="17.5" cy="17" r="2.6" fill="currentColor" stroke="var(--merkkipohja,#fff)" stroke-width="1.4"/></symbol>
+  <symbol id="i-koti" viewBox="0 0 24 24"><path d="M12 3 3 10.6V20a1 1 0 0 0 1 1h5v-6h6v6h5a1 1 0 0 0 1-1v-9.4z" fill="currentColor"/></symbol>
+  <symbol id="i-paikanna" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="6"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></symbol>
+  <symbol id="i-ohje" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M12 20S3.5 15 3.5 8.8A4.6 4.6 0 0 1 12 6.3a4.6 4.6 0 0 1 8.5 2.5C20.5 15 12 20 12 20z"/><path d="M7 12h2.5l1.5-3 2 5 1.3-2H17"/></symbol>
+  <symbol id="i-mina" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c.8-4.2 4-6 8-6s7.2 1.8 8 6"/></symbol>
+  <symbol id="i-sulje" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-hengitys" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v9M12 12l-3 2M12 12l3 2M9 7c-4 1-6 6-6 11 0 2 1 3 3 2.5 2-.5 3-1.5 3-4zM15 7c4 1 6 6 6 11 0 2-1 3-3 2.5-2-.5-3-1.5-3-4z"/></symbol>
+  <symbol id="i-rinta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 20S3.5 15 3.5 8.8A4.6 4.6 0 0 1 12 6.3a4.6 4.6 0 0 1 8.5 2.5C20.5 15 12 20 12 20z"/></symbol>
+  <symbol id="i-vamma" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1.5" y="8" width="21" height="8" rx="4" transform="rotate(-45 12 12)"/><path d="M9 12l3-3 3 3-3 3z"/></symbol>
+  <symbol id="i-tajuton" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="14" r="2.5"/><path d="M10 16h11v-3l-7-2zM2 20h20M14 4h5l-5 4h5"/></symbol>
+  <symbol id="i-muu" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></symbol>
+</defs></svg>
+
+<!-- YLÄPALKKI: demo-varoitus näkyy aina. Näkymän vaihto näkyy vain kapealla näytöllä. -->
+<header class="yla">
+  <p><b>Simulaatio.</b> Oikeassa hädässä soita 112.</p>
+  <div class="vaihto" role="group" aria-label="Näkymä"><button data-n="soittaja" aria-pressed="true">Soittaja</button><button data-n="paivystys" aria-pressed="false">Päivystys</button></div>
+</header>
+
+<main>
+<!-- SOITTAJAN SOVELLUS: kartta täyttää koko ruudun ja tiedot ovat sen päällä alapaneelissa -->
+<section class="soittaja" aria-label="Soittajan sovellus">
+  <div class="kartta" id="skartta"></div>
+  <div class="kelluva">
+    <button class="pyorea" id="paikanna" aria-label="Käytä omaa sijaintiani"><svg><use href="#i-paikanna"/></svg></button>
+    <button class="pyorea" data-avaa="ohjeet" aria-label="Ensiapuohjeet"><svg><use href="#i-ohje"/></svg></button>
+    <button class="pyorea" data-avaa="tiedot" aria-label="Omat tiedot"><svg><use href="#i-mina"/></svg></button>
+  </div>
+
+  <div class="paneeli" id="paneeli">
+    <!-- Vaihe 1: paikan valinta -->
+    <div data-sivu="koti">
+      <h1 tabindex="-1">Missä apua tarvitaan?</h1>
+      <p class="himmea" id="paikka" role="status">Napauta karttaa tai käytä omaa sijaintiasi.</p>
+      <button class="iso puna" id="jatka">Hälytä apua</button>
+    </div>
+    <!-- Vaihe 2: mitä on tapahtunut -->
+    <div data-sivu="syy" hidden>
+      <h1 tabindex="-1">Mitä on tapahtunut?</h1>
+      <div class="syyt" id="syyt"></div>
+      <button class="teksti" id="takaisin">Takaisin</button>
+    </div>
+    <!-- Vaihe 3: avun seuranta -->
+    <div data-sivu="seuranta" hidden>
+      <div aria-live="polite"><p class="tila" id="tila"></p><h1 class="luku" id="arvio" tabindex="-1"></h1></div>
+      <div class="jana" id="jana" aria-hidden="true"></div>
+      <p class="viesti" id="viesti" role="status" hidden></p>
+      <p class="himmea" id="ohje"></p>
+      <div class="sirut" id="sirut" role="group" aria-label="Valmistele tulo"></div>
+      <div class="kaksi"><button class="iso puna" id="pahenee">Tilanne paheni</button><button class="iso" id="lopeta">Lopeta</button></div>
+    </div>
+  </div>
+
+  <!-- Ensiapuohjeet, avautuu koko ruudulle -->
+  <div class="taysi" id="ohjeet" role="dialog" aria-label="Ensiapuohjeet" hidden>
+    <button class="pyorea sulje" aria-label="Sulje"><svg><use href="#i-sulje"/></svg></button>
+    <h1 tabindex="-1">Ensiapu</h1><p class="himmea">Aikuiselle, lyhyesti. Hätäkeskuksen ohjeet menevät aina edelle. Tarkista ohjeet Punaisen Ristin sivuilta.</p>
+    <details open><summary>Ei herää eikä hengitä normaalisti</summary><ol><li>Soita 112 ja laita kaiutin päälle.</li><li>Paina rintakehän keskeltä 30 kertaa, 5–6 cm syvään, 100–120 painallusta minuutissa.</li><li>Puhalla 2 kertaa. Jos et osaa puhaltaa, jatka painelua.</li><li>Jatka, kunnes apu tulee tai hengitys palautuu.</li></ol></details>
+    <details><summary>Ei herää, mutta hengittää</summary><ol><li>Käännä kylkiasentoon.</li><li>Varmista, että hengitystiet ovat auki.</li><li>Soita 112 ja seuraa hengitystä.</li></ol></details>
+    <details><summary>Tukehtuminen</summary><ol><li>Lyö 5 kertaa lapaluiden väliin.</li><li>Jos ei auta, nykäise 5 kertaa ylävatsasta taakse ja ylös.</li><li>Vuorottele. Soita 112. Jos hän menee tajuttomaksi, aloita elvytys.</li></ol></details>
+    <details><summary>Runsas verenvuoto</summary><ol><li>Paina vuotokohtaa heti ja lujasti.</li><li>Auta makuulle ja soita 112.</li><li>Sido paineside ja pidä lämpimänä.</li></ol></details>
+  </div>
+
+  <!-- Omat tiedot, tallentuvat vain tähän selaimeen -->
+  <form class="taysi" id="tiedot" role="dialog" aria-label="Omat tiedot" hidden>
+    <button type="button" class="pyorea sulje" aria-label="Sulje"><svg><use href="#i-sulje"/></svg></button>
+    <h1 tabindex="-1">Omat tiedot</h1><p class="himmea">Käytä keksittyjä tietoja. Ne pysyvät tässä selaimessa. Reitin hakua varten karttapalvelulle lähetetään valitsemasi paikka, ei näitä tietoja.</p>
+    <label>Nimi<input id="t-nimi" maxlength="80" autocomplete="off"></label>
+    <label>Ovikoodi tai kulkuohje<input id="t-ovikoodi" maxlength="40" autocomplete="off"></label>
+    <label>Allergiat ja tärkeät tiedot<textarea id="t-allergiat" rows="3" maxlength="200"></textarea></label>
+    <label class="kytkin"><input type="checkbox" id="t-jaa" checked>Näytä tiedot päivystäjälle hälytyksessä</label>
+    <button class="iso paa">Tallenna</button><button type="button" class="teksti" id="poista">Poista tiedot</button>
+  </form>
+</section>
+
+<!-- PÄIVYSTÄJÄN NÄKYMÄ: tumma kartta ja sen päällä tehtäväpaneeli -->
+<section class="paivystys" aria-label="Päivystäjän näkymä">
+  <div class="kartta" id="pkartta"></div>
+  <div class="ohjain" id="ohjain">
+    <div class="otsikko"><h2>Päivystys</h2><p id="vapaana"></p></div>
+    <div class="tehtavat" id="tehtavat"></div>
+    <div id="valittu" hidden>
+      <h2 id="otsikko"></h2><p class="himmea" id="kuvaus"></p>
+      <p class="viesti" id="hali" hidden>Soittaja: tilanne on pahentunut</p>
+      <div class="ruudukko"><select id="yksikko" aria-label="Yksikkö"></select><button class="paa" id="halyta"></button><button id="viive">Viive +3 min</button><button id="esta"></button></div>
+      <form class="rivi" id="viestilomake"><input id="viestikentta" maxlength="200" placeholder="Viesti soittajalle" aria-label="Viesti soittajalle" autocomplete="off"><button>Lähetä</button></form>
+      <button class="teksti" id="paata">Päätä tehtävä</button>
+      <ul class="loki" id="loki"></ul>
+    </div>
+    <details class="saadot"><summary>Simulaation asetukset</summary>
+      <label class="kytkin"><input type="checkbox" id="auto" checked>Hälytä lähin yksikkö automaattisesti</label>
+      <label>Soittaja näkee auton<select id="karttavalinta"><option value="lahella">Vasta lähellä</option><option value="matkalla">Koko matkan</option><option value="ei">Ei koskaan</option></select></label>
+      <label>Nopeus<select id="nopeus"><option value="1">Oikea aika</option><option value="10" selected>10-kertainen</option><option value="30">30-kertainen</option></select></label>
+    </details>
+  </div>
+</section>
+</main>
+<script src="vendor/maplibre-gl.js"></script>
+<script type="module" src="js/paaohjelma.js"></script>
+</body>
+</html>

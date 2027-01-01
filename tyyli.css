@@ -1,0 +1,60 @@
+/* FONTTI, VÄRIT JA PERUSASIAT
+   Soittajan puoli on vaalea ja päivystäjän puoli tumma.
+   Molemmat käyttävät samoja värinimiä, mutta .paivystys antaa niille omat arvot. */
+@font-face{font-family:Onest;src:url(vendor/onest.woff2) format("woff2");font-weight:100 900;font-display:swap}
+:root{--tausta:#fff;--pinta:#f1f2f4;--teksti:#101215;--himmea:#5c626b;--viiva:#e2e4e8;--sini:#1f5eff;--puna:#e5261c;--huomio:#fff0d6;--varjo:0 10px 40px #10121526,0 2px 6px #1012151a}
+.paivystys{--tausta:#16191e;--pinta:#242930;--teksti:#f3f5f7;--himmea:#a3abb6;--viiva:#323842;--sini:#6b9bff;--puna:#ff6257;--huomio:#4b2420;--varjo:0 14px 44px #0009;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{height:100%;margin:0}body{display:flex;flex-direction:column;height:100dvh;background:#0c0e11;color:var(--teksti);font:500 16px/1.45 Onest,system-ui,sans-serif;overflow:hidden}
+h1,h2,p{margin:0}h1{font-size:27px;line-height:1.12;font-weight:750;letter-spacing:-.025em}h2{font-size:19px;font-weight:700;letter-spacing:-.01em}h1:focus{outline:none}
+svg{width:24px;height:24px;display:block}.himmea{color:var(--himmea)}
+button,input,select,textarea{font:inherit;color:inherit}button{min-height:46px;border:0;border-radius:14px;background:var(--pinta);padding:8px 16px;font-weight:650;cursor:pointer;transition:transform .12s,background .2s}button:active{transform:scale(.97)}
+button:disabled{opacity:.4;cursor:not-allowed}:focus-visible{outline:3px solid var(--sini);outline-offset:2px}
+input:not([type=checkbox]),select,textarea{width:100%;min-height:46px;border:1.5px solid transparent;border-radius:14px;background:var(--pinta);padding:10px 14px}
+label{display:grid;gap:6px;font-weight:600}.kytkin{display:flex;align-items:center;gap:12px;min-height:46px}.kytkin input{width:22px;height:22px;flex:none;accent-color:var(--sini)}
+.iso{min-height:58px;border-radius:18px;font-size:18px;width:100%}.puna{background:#e5261c;color:#fff}.paa{background:var(--sini);color:var(--tausta)}.teksti{background:none;color:var(--himmea);width:100%}
+.viesti{background:var(--huomio);border-radius:14px;padding:12px 14px;font-weight:600}
+
+/* YLÄPALKKI JA KAHDEN NÄKYMÄN ASETTELU
+   Leveällä näytöllä molemmat näkyvät vierekkäin, kapealla vain valittu. */
+.yla{color:#fff;display:flex;align-items:center;justify-content:center;gap:16px;padding:calc(8px + env(safe-area-inset-top,0px)) 16px 8px;font-size:14px}
+.vaihto{display:none;background:#23272e;border-radius:12px;padding:3px}.vaihto button{min-height:38px;border-radius:9px;background:none;color:#c3c9d1;padding:4px 14px;font-size:14px}.vaihto [aria-pressed=true]{background:#fff;color:#101215}
+main{flex:1;min-height:0;display:grid;grid-template-columns:420px minmax(0,1fr);gap:12px;padding:0 12px 12px}
+main>section{position:relative;overflow:hidden;border-radius:30px;background:var(--tausta);color:var(--teksti)}
+@media(max-width:980px){.vaihto{display:flex}.yla{flex-wrap:wrap;gap:6px 16px}main{grid-template-columns:minmax(0,1fr);padding:0}main>section{border-radius:24px 24px 0 0}[data-nakyma=soittaja] .paivystys,[data-nakyma=paivystys] .soittaja{display:none}}
+
+/* KARTTA JA MERKIT */
+.kartta,.alusta{position:absolute;inset:0}.kartta{background:var(--pinta)}.kartta .maplibregl-map{font-family:inherit}
+.paivystys .maplibregl-ctrl-top-left{left:auto;right:0}.maplibregl-ctrl-attrib{color:#101215;font-size:12px}
+.vara{position:absolute;inset:0;overflow:hidden;background:repeating-linear-gradient(0deg,var(--viiva) 0 1px,transparent 1px 56px),repeating-linear-gradient(90deg,var(--viiva) 0 1px,transparent 1px 56px)}.vara>svg{width:100%;height:100%}.vara>p{position:absolute;left:50%;top:18px;translate:-50%;background:var(--tausta);color:var(--himmea);font-size:13px;padding:5px 12px;border-radius:99px;white-space:nowrap}
+.merkki{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:#101215;color:#fff;--merkkipohja:#101215;border:3px solid #fff;box-shadow:0 4px 14px #0005}
+.merkki.auto{background:#1f5eff;--merkkipohja:#1f5eff}.merkki.kohde{background:#e5261c}
+.merkki.oma{width:24px;height:24px;background:#1f5eff;border-width:4px}.merkki.oma::before{content:"";position:absolute;inset:-4px;border-radius:50%;background:#1f5eff;opacity:.3;z-index:-1;animation:syke 2.2s ease-out infinite}
+.merkki span{position:absolute;top:44px;white-space:nowrap;background:#101215;color:#fff;font-size:13px;font-weight:650;padding:2px 8px;border-radius:8px}
+@keyframes syke{to{transform:scale(3.6);opacity:0}}
+
+/* SOITTAJAN PANEELI
+   Nousee kartan päälle alhaalta. Kelluvat napit ovat oikeassa yläkulmassa. */
+.kelluva{position:absolute;right:14px;top:14px;display:grid;gap:10px;z-index:2}.pyorea{width:50px;height:50px;padding:0;border-radius:50%;display:grid;place-items:center;background:var(--tausta);box-shadow:var(--varjo)}
+.paneeli{position:absolute;inset:auto 0 0;z-index:3;max-height:78%;overflow-y:auto;background:var(--tausta);border-radius:28px 28px 0 0;box-shadow:var(--varjo);padding:24px 20px calc(20px + env(safe-area-inset-bottom,0px))}
+.paneeli>div{display:grid;gap:16px}.paneeli>div>.himmea{margin-top:-8px}
+.syyt{display:grid;grid-template-columns:1fr 1fr;gap:10px}.syyt button{display:grid;gap:12px;justify-items:start;text-align:left;padding:16px;border-radius:18px;line-height:1.2}.syyt svg{color:var(--puna);width:28px;height:28px}.syyt button:last-child{grid-column:1/-1;display:flex;align-items:center}
+.tila{font-weight:650;color:var(--sini)}.luku{font-size:44px;line-height:1.05;font-variant-numeric:tabular-nums}.luku.pitka{font-size:31px}
+.jana{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.jana i{height:6px;border-radius:6px;background:var(--viiva);overflow:hidden;position:relative}.jana .on{background:var(--sini)}.jana .nyt::after{content:"";position:absolute;inset:0;border-radius:6px;background:var(--sini);animation:liike 1.6s ease-in-out infinite}
+@keyframes liike{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+.sirut{display:flex;flex-wrap:wrap;gap:8px}.sirut button{min-height:44px;border-radius:99px;font-size:15px;padding:6px 15px}.sirut [aria-pressed=true]{background:#101215;color:#fff}.sirut [aria-pressed=true]::before{content:"✓ "}
+.kaksi{display:grid;grid-template-columns:1.6fr 1fr;gap:10px}
+
+/* KOKO RUUDUN SIVUT: ensiapuohjeet ja omat tiedot */
+.taysi{position:absolute;inset:0;z-index:5;background:var(--tausta);overflow-y:auto;padding:26px 20px;display:flex;flex-direction:column;gap:16px}.taysi h1{font-size:34px;padding-right:60px}.sulje{position:absolute;right:14px;top:14px;background:var(--pinta);box-shadow:none}
+.taysi details{background:var(--pinta);border-radius:18px;padding:6px 18px}.taysi summary{font-weight:700;min-height:46px;display:flex;align-items:center;cursor:pointer}ol{margin:0 0 14px;padding-left:20px;display:grid;gap:7px}
+
+/* PÄIVYSTÄJÄN PANEELI: kelluu kartan päällä vasemmalla */
+.ohjain{position:absolute;left:14px;top:14px;bottom:14px;width:350px;z-index:2;overflow-y:auto;background:color-mix(in srgb,var(--tausta) 92%,transparent);backdrop-filter:blur(18px);border-radius:22px;box-shadow:var(--varjo);padding:20px;display:flex;flex-direction:column;gap:16px}
+.ohjain>*{flex:none}.otsikko{display:flex;justify-content:space-between;align-items:baseline}.otsikko p{color:var(--himmea);font-size:14px}
+.tehtavat{display:grid;gap:8px}.tehtavat button{display:flex;justify-content:space-between;gap:10px;text-align:left;min-height:54px;align-items:center}.tehtavat [aria-pressed=true]{background:var(--teksti);color:var(--tausta)}.tehtavat .halytys{box-shadow:inset 0 0 0 2px var(--puna)}.tehtavat span:last-child{white-space:nowrap;font-size:14px}
+#valittu{display:grid;gap:12px;overflow-wrap:anywhere}.ruudukko{display:grid;grid-template-columns:1fr 1fr;gap:8px}.rivi{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.loki{list-style:none;margin:0;padding:0;font-size:14px}.loki li{display:grid;grid-template-columns:70px minmax(0,1fr);padding:7px 0;border-top:1px solid var(--viiva)}.loki time{color:var(--himmea)}
+.saadot{margin-top:auto;border-top:1px solid var(--viiva);padding-top:8px}.saadot[open]{display:grid;gap:10px}.saadot summary{cursor:pointer;min-height:40px;display:flex;align-items:center;color:var(--himmea)}.saadot label{margin-bottom:8px}
+@media(max-width:680px){.ohjain{top:auto;left:0;right:0;bottom:0;width:auto;height:60%;border-radius:28px 28px 0 0}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
